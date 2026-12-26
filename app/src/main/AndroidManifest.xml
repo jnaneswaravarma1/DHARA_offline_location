@@ -7,6 +7,15 @@
     <!-- Some OEMs (e.g. some MIUI builds) also gate cell info behind this -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
+    <!-- Task 2 online lookup (OpenCellID) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Task 5 SMS fallback. See Task5_SmsFallbackSender.kt: this is a Google Play
+         restricted permission and needs the Play Console SMS-permission declaration
+         (or default-SMS-app status) before this can ship — flagged, not resolved. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+
     <application
         android:allowBackup="false"
         android:label="DHARA Cell Test"
@@ -19,6 +28,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Tasks 2-6 test screen. Not a launcher entry on purpose (see class doc) —
+             start it with: adb shell am start -n com.dhara.celltowertest/com.dhara.rnd.RndTestActivity -->
+        <activity
+            android:name="com.dhara.rnd.RndTestActivity"
+            android:exported="true" />
     </application>
 
 </manifest>

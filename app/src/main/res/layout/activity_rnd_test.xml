@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="DHARA R&amp;D — Tasks 2-6 test screen"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:paddingBottom="12dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Real-world measurements (accuracy table, battery/hour) are NOT in this app — fill those by hand after running each test. See README."
+        android:textStyle="italic"
+        android:paddingBottom="12dp" />
+
+    <Button android:id="@+id/btnTask3Load" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 3: Load offline tower DB (sample)" />
+
+    <Button android:id="@+id/btnTask4Best" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 4: Get best-source location" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask2Online" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 2: Place current cell online (needs API key + internet)" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask5Preview" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 5: Preview SOS SMS text (no send)" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask6Fix" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 6: Mark GPS fix requested" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask6Done" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 6: Fix received now (log seconds)" android:layout_marginTop="8dp" />
+
+    <TextView
+        android:id="@+id/txtRndResult"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:textIsSelectable="true"
+        android:paddingTop="16dp"
+        android:text="Tap a button above." />
+
+</LinearLayout>
+</ScrollView>

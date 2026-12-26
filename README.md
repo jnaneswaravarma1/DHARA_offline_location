@@ -1,6 +1,26 @@
-# DHARA R&D — Task 1: Read cell towers (offline)
+# DHARA offline-location R&D
 
 From the brief "DHARA offline location: what a phone number can and cannot do" (25 Dec 2026).
+
+## Status of all 6 tasks — read this first
+
+| Task | Code | Real-world "done when" from the brief | Status |
+|---|---|---|---|
+| 1. Read cell towers | `celltowertest/MainActivity.kt` | Screen shows cell+neighbours, data off, on 3 phones | **Code ready.** Field test (3 phones) not yet run by anyone. |
+| 2. Place a cell online | `rnd/Task2_OpenCellIdClient.kt` | Table of real vs estimated location, error in metres, 10 places | Code ready. **Needs your own OpenCellID API key** (sign-up open question in the brief) and 10 physical site visits — can't be done from here. |
+| 3. Offline tower DB | `rnd/Task3_OfflineTowerDb.kt` | Works in aeroplane mode; DB size for one state known | Loader code ready. Ships with **3 fake rows only** (`assets/sample_tower_db.csv`) for wiring/testing the loader — NOT a real database. Real snapshot must be downloaded from opencellid.org and swapped in. |
+| 4. Best-source location service | `rnd/Task4_BestSourceLocationService.kt` | SOS flow shows a location in all 3 cases, each labelled | Code ready, returns labelled GPS/cell/last-known result. Not yet wired into an actual SOS flow (that flow doesn't exist in this repo yet). |
+| 5. SMS fallback | `rnd/Task5_SmsFallbackSender.kt` | SOS with data off still delivers SMS, in a test | Code ready, not sent on a real device yet. **Brief's own flag stands: Google Play's SMS-permission rules must be cleared before this can ship** — raise with mentor. |
+| 6. Battery and timing | `rnd/Task6_BatteryTimingLogger.kt` | First-fix time + battery/hour, recorded on 3 phones | Measurement harness ready. No numbers recorded yet — needs real devices over real time. |
+
+**None of the "done when" criteria above are met yet** — they all need a physical phone, a SIM, a real place, or real elapsed time, which only testing on actual hardware can produce. What's pushed here is working code to run those tests with, not the test results themselves. Don't report any task as finished to the mentor until you've actually run it and filled in real numbers.
+
+## Quick start for Tasks 2-6
+Open `RndTestActivity` (`adb shell am start -n com.dhara.celltowertest/com.dhara.rnd.RndTestActivity`) — one screen with a button per task, wired to the classes above. See each `Task*.kt` file's doc comment for exactly what it does and doesn't do yet.
+
+---
+
+## Task 1 detail: Read cell towers (offline)
 
 ## What this app does
 A single-screen Android test app that reads the **serving cell + neighbour cells**
@@ -42,5 +62,11 @@ map (that's Task 2 — OpenCellID) and does NOT need any API key.
 - `app/src/main/AndroidManifest.xml` — permissions
 - `app/build.gradle.kts` — module config
 
-## Next (don't start yet — separate task)
-Task 2 needs an OpenCellID account/API key — confirmed as a blocker to ask the mentor about before moving on.
+## Open questions from the brief, still unresolved
+These are the mentor's/team's calls, not something this repo decides:
+- Which tower database (OpenCellID vs another) — and its commercial licence
+- Accuracy target (e.g. "within 1 km offline in a town is acceptable")
+- Whether SMS fallback ships in v1, given Play Store SMS-permission rules
+- How often to poll location (after the Task 6 battery test)
+- iPhone gap accepted as GPS + last-known only?
+- Who owns the native Android cell-tower work — you, Sindhu, or Sai Shrin?
