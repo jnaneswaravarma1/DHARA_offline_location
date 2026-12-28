@@ -19,7 +19,7 @@
     <application
         android:allowBackup="false"
         android:label="DHARA Cell Test"
-        android:theme="@android:style/Theme.Material.Light">
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
         <activity
             android:name=".MainActivity"
             android:exported="true">
