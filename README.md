@@ -6,7 +6,7 @@ From the brief "DHARA offline location: what a phone number can and cannot do" (
 
 | Task | Code | Real-world "done when" from the brief | Status |
 |---|---|---|---|
-| 1. Read cell towers | `celltowertest/MainActivity.kt` | Screen shows cell+neighbours, data off, on 3 phones | **Code ready.** Field test (3 phones) not yet run by anyone. |
+| 1. Read cell towers | `celltowertest/MainActivity.kt` | Screen shows cell+neighbours, data off, on 3 phones | **1 of 3 phones tested** (vivo V2307, 28 Dec — see `TEST_LOG_TEMPLATE.md`). 2 more phones needed. |
 | 2. Place a cell online | `rnd/Task2_OpenCellIdClient.kt` | Table of real vs estimated location, error in metres, 10 places | Code ready. **Needs your own OpenCellID API key** (sign-up open question in the brief) and 10 physical site visits — can't be done from here. |
 | 3. Offline tower DB | `rnd/Task3_OfflineTowerDb.kt` | Works in aeroplane mode; DB size for one state known | Loader code ready. Ships with **3 fake rows only** (`assets/sample_tower_db.csv`) for wiring/testing the loader — NOT a real database. Real snapshot must be downloaded from opencellid.org and swapped in. |
 | 4. Best-source location service | `rnd/Task4_BestSourceLocationService.kt` | SOS flow shows a location in all 3 cases, each labelled | Code ready, returns labelled GPS/cell/last-known result. Not yet wired into an actual SOS flow (that flow doesn't exist in this repo yet). |
