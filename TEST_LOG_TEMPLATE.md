@@ -9,3 +9,13 @@ Per the brief's test matrix: data on/off, GPS on/off, airplane mode, city/town/h
 | | | | OFF | OFF | ON | | | | |
 
 "Done when" (from brief): a test screen shows the current cell and neighbours with data off, on 3 phones. **1 of 3 phones done** (above). Phones 2 and 3 pending — only one phone available to the developer; team coordination needed for the other two (see mentor-log).
+
+---
+
+# Task 2 test log — OpenCellID lookups (fill one row per attempt)
+
+| Date | Phone model | Location (real) | Cell tried | OpenCellID result | Distance from real spot | Notes |
+|---|---|---|---|---|---|---|
+| 30 Dec 2026 | vivo V2307 | Hyderabad (home) | Serving cell (MCC/MNC 404/07) | No record found | n/a | API key + network path confirmed working end-to-end (8 requests logged on OpenCellID account for the day). This specific cell is not yet in OpenCellID's crowdsourced database — common for less-mapped areas. Not a bug; a real data-coverage gap. |
+
+"Done when" (from brief): a table of real vs estimated location, error in metres, across 10 physical site visits. **0 of 10 done** — first attempt returned no record for this cell; need to keep trying from different locations/cells until we get hits to measure against, or contribute this cell ourselves over time.
