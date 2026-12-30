@@ -1,8 +1,21 @@
 // Merge the relevant parts of this into your new project's app/build.gradle.kts
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+// Reads OPENCELLID_API_KEY from local.properties (NEVER committed - see .gitignore)
+// so the real key never ends up in this public repo. If the line is missing,
+// it falls back to an empty string and RndTestActivity shows "add your key" instead of crashing.
+val localProps = Properties()
+val localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localProps.load(FileInputStream(localPropsFile))
+}
+val openCellIdApiKey: String = localProps.getProperty("OPENCELLID_API_KEY", "")
 
 android {
     namespace = "com.dhara.celltowertest"
@@ -14,6 +27,11 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0-task1"
+        buildConfigField("String", "OPENCELLID_API_KEY", "\"$openCellIdApiKey\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {

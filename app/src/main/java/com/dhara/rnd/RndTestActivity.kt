@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.dhara.celltowertest.BuildConfig
 import com.dhara.celltowertest.R
 import kotlin.concurrent.thread
 
@@ -24,9 +25,10 @@ import kotlin.concurrent.thread
  */
 class RndTestActivity : AppCompatActivity() {
 
-    // TODO: put your own OpenCellID key here before testing Task 2 online lookup.
-    // Sign up free at https://opencellid.org — brief leaves this as an open decision.
-    private val openCellIdApiKey = "PUT_YOUR_OPENCELLID_KEY_HERE"
+    // Read from local.properties (OPENCELLID_API_KEY=...), NEVER hardcoded here.
+    // This repo is public, so the key must never be committed - see app/build.gradle.kts
+    // and .gitignore. Sign up free at https://opencellid.org to get a key.
+    private val openCellIdApiKey = BuildConfig.OPENCELLID_API_KEY
 
     private val towerDb = OfflineTowerDb()
     private val batteryLogger by lazy { BatteryTimingLogger(this) }
@@ -83,8 +85,12 @@ class RndTestActivity : AppCompatActivity() {
     }
 
     private fun task2Online() {
-        if (openCellIdApiKey == "PUT_YOUR_OPENCELLID_KEY_HERE") {
-            show("Task 2 — add your OpenCellID API key in RndTestActivity.kt first (see TODO at top of file).")
+        if (openCellIdApiKey.isBlank()) {
+            show(
+                "Task 2 — no API key found.\n" +
+                    "Add this line to local.properties (project root), then re-sync Gradle:\n\n" +
+                    "OPENCELLID_API_KEY=your_key_here"
+            )
             return
         }
         val cell = CellReader.readServingCell(this) ?: run {
