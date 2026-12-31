@@ -253,8 +253,10 @@ class MainActivity : AppCompatActivity() {
                     val placed = client.placeCell(cell.mcc ?: "", cell.mnc ?: "", cell.areaCode ?: 0, cell.cellId ?: 0)
                     client.logResult(this, "auto-logged", realLat, realLng, placed)
                     runOnUiThread {
-                        txtResult.text = if (placed.lat != null) {
-                            val errorM = client.distanceMeters(realLat, realLng, placed.lat, placed.lng)
+                        val placedLat = placed.lat
+                        val placedLng = placed.lng
+                        txtResult.text = if (placedLat != null && placedLng != null) {
+                            val errorM = client.distanceMeters(realLat, realLng, placedLat, placedLng)
                             "Task 2 — SAVED to task2_accuracy_log.csv\n" +
                                 "Your GPS location: lat=$realLat lng=$realLng\n" +
                                 "OpenCellID estimate: lat=${placed.lat} lng=${placed.lng} range=${placed.range}m\n" +
