@@ -7,7 +7,7 @@ From the brief "DHARA offline location: what a phone number can and cannot do" (
 | Task | Code | Real-world "done when" from the brief | Status |
 |---|---|---|---|
 | 1. Read cell towers | `celltowertest/MainActivity.kt` | Screen shows cell+neighbours, data off, on 3 phones | **1 of 3 phones tested** (vivo V2307, 28 Dec — see `TEST_LOG_TEMPLATE.md`). 2 more phones needed. |
-| 2. Place a cell online | `rnd/Task2_OpenCellIdClient.kt` | Table of real vs estimated location, error in metres, 10 places | Code ready. **Needs your own OpenCellID API key** (sign-up open question in the brief) and 10 physical site visits — can't be done from here. |
+| 2. Place a cell online | `rnd/Task2_OpenCellIdClient.kt` | Table of real vs estimated location, error in metres, 10 places | API key live, first real call made (30 Dec). Button now auto-captures your GPS lat/lon and logs it against OpenCellID's estimate — 0 of 10 site visits done yet (first cell tried had no record). |
 | 3. Offline tower DB | `rnd/Task3_OfflineTowerDb.kt` | Works in aeroplane mode; DB size for one state known | Loader code ready. Ships with **3 fake rows only** (`assets/sample_tower_db.csv`) for wiring/testing the loader — NOT a real database. Real snapshot must be downloaded from opencellid.org and swapped in. |
 | 4. Best-source location service | `rnd/Task4_BestSourceLocationService.kt` | SOS flow shows a location in all 3 cases, each labelled | Code ready, returns labelled GPS/cell/last-known result. Not yet wired into an actual SOS flow (that flow doesn't exist in this repo yet). |
 | 5. SMS fallback | `rnd/Task5_SmsFallbackSender.kt` | SOS with data off still delivers SMS, in a test | Code ready, not sent on a real device yet. **Brief's own flag stands: Google Play's SMS-permission rules must be cleared before this can ship** — raise with mentor. |
@@ -15,8 +15,10 @@ From the brief "DHARA offline location: what a phone number can and cannot do" (
 
 **None of the "done when" criteria above are met yet** — they all need a physical phone, a SIM, a real place, or real elapsed time, which only testing on actual hardware can produce. What's pushed here is working code to run those tests with, not the test results themselves. Don't report any task as finished to the mentor until you've actually run it and filled in real numbers.
 
-## Quick start for Tasks 2-6
-Open `RndTestActivity` (`adb shell am start -n com.dhara.celltowertest/com.dhara.rnd.RndTestActivity`) — one screen with a button per task, wired to the classes above. See each `Task*.kt` file's doc comment for exactly what it does and doesn't do yet.
+## Quick start for Tasks 1-6
+All 6 tasks are now on **one screen** — `celltowertest/MainActivity.kt`, the app's normal launcher screen. Just open the app from the phone's app icon; no Android Studio or adb needed day-to-day. See each `Task*.kt` file's doc comment for exactly what each button does and doesn't do yet.
+
+(`RndTestActivity` still exists with the same Tasks 2-6 buttons, reachable via `adb shell am start -n com.dhara.celltowertest/com.dhara.rnd.RndTestActivity`, kept only as a backup — it is not needed anymore.)
 
 ---
 

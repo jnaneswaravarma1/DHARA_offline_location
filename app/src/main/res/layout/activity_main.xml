@@ -1,44 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:padding="16dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="DHARA — Task 1: Offline Cell Tower Read"
+        android:text="DHARA — R&amp;D Tasks 1-6"
         android:textStyle="bold"
         android:textSize="18sp"
         android:paddingBottom="12dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Task 1: read the cell tower offline (no data/GPS needed)"
+        android:textStyle="bold"
+        android:paddingBottom="4dp" />
 
     <Button
         android:id="@+id/btnRead"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Read Cell Info" />
+        android:text="Task 1: Read Cell Info" />
 
     <TextView
         android:id="@+id/txtStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingTop="8dp"
+        android:paddingBottom="12dp"
         android:text="Status: not read yet" />
 
-    <ScrollView
+    <TextView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:paddingTop="12dp">
+        android:layout_height="wrap_content"
+        android:text="Tasks 2-6"
+        android:textStyle="bold"
+        android:paddingBottom="4dp" />
 
-        <TextView
-            android:id="@+id/txtResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textIsSelectable="true"
-            android:text="Tap the button above." />
-    </ScrollView>
+    <Button android:id="@+id/btnTask2Online" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 2: Get my GPS location + place current cell online (saves both)" />
+
+    <Button android:id="@+id/btnTask3Load" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 3: Load offline tower DB (sample)" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask4Best" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 4: Get best-source location" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask5Preview" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 5: Preview SOS SMS text (no send)" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask6Fix" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 6: Mark GPS fix requested" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask6Done" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 6: Fix received now (log seconds)" android:layout_marginTop="8dp" />
+
+    <TextView
+        android:id="@+id/txtResult"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:textIsSelectable="true"
+        android:paddingTop="16dp"
+        android:text="Tap a button above." />
 
 </LinearLayout>
+</ScrollView>
