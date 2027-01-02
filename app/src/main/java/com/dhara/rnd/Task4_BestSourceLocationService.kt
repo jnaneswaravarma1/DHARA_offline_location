@@ -1,9 +1,7 @@
 package com.dhara.rnd
 
 import android.content.Context
-import android.location.Location
 import android.location.LocationManager
-import android.os.SystemClock
 
 /**
  * R&D Task 4 — "Best-source location service."
@@ -40,7 +38,7 @@ class BestSourceLocationService(
      * supplied AND [allowOnline] is true, so this can be called in airplane mode safely.
      */
     fun getBestLocation(currentCell: CellSnapshot?, allowOnline: Boolean = false): LocationResult? {
-        getLiveGps()?.let { return it.also(::cacheAsLastKnown) }
+        getGpsFix()?.let { return it.also(::cacheAsLastKnown) }
 
         currentCell?.let { cell ->
             getCellEstimate(cell, allowOnline)?.let { return it.also(::cacheAsLastKnown) }
@@ -49,32 +47,37 @@ class BestSourceLocationService(
         return lastKnown
     }
 
-    private fun getLiveGps(): LocationResult? {
+    /**
+     * Reads ONLY the GPS provider (never NETWORK_PROVIDER), so a result labelled
+     * LIVE_GPS is genuinely from satellite GPS, never a cell/Wi-Fi-derived fix.
+     *
+     * Fixed 2 Jan 2027 after a code review found this method could: (a) return a
+     * cached NETWORK_PROVIDER fix and still label it LIVE_GPS, and (b) stamp any
+     * accepted fix with the current time, overstating freshness for a fix that
+     * could be up to 2 minutes old. Both were real safety-labelling bugs for a
+     * feature whose whole point is telling the Trusted Circle how the location
+     * was found and how rough it is.
+     */
+    private fun getGpsFix(): LocationResult? {
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
-        val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-        var best: Location? = null
-        for (p in providers) {
-            try {
-                val loc = lm.getLastKnownLocation(p) ?: continue
-                // Only trust a fix from the last 2 minutes as "live" per this service's definition.
-                val ageMs = SystemClock.elapsedRealtimeNanos() / 1_000_000 -
-                    (loc.elapsedRealtimeNanos / 1_000_000)
-                if (ageMs < 120_000 && (best == null || loc.accuracy < best!!.accuracy)) {
-                    best = loc
-                }
-            } catch (_: SecurityException) {
-                // permission not granted — caller's job to request it first
-            }
-        }
-        return best?.let {
-            LocationResult(
-                source = LocationSource.LIVE_GPS,
-                lat = it.latitude,
-                lng = it.longitude,
-                roughAccuracyMeters = it.accuracy.toInt().coerceAtLeast(5),
-                timestampMillis = System.currentTimeMillis()
-            )
-        }
+        val loc = try {
+            lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+        } catch (_: SecurityException) {
+            null // permission not granted — caller's job to request it first
+        } ?: return null
+
+        val ageMs = System.currentTimeMillis() - loc.time
+        // A fix within the last 2 minutes counts as "live"; anything older is
+        // honestly labelled LAST_KNOWN instead of being passed off as current.
+        val source = if (ageMs < 120_000) LocationSource.LIVE_GPS else LocationSource.LAST_KNOWN
+        return LocationResult(
+            source = source,
+            lat = loc.latitude,
+            lng = loc.longitude,
+            roughAccuracyMeters = loc.accuracy.toInt().coerceAtLeast(5),
+            timestampMillis = loc.time, // the fix's OWN time, never "now"
+            accuracyIsAssumed = false // GPS accuracy comes from the system, it's measured
+        )
     }
 
     private fun getCellEstimate(cell: CellSnapshot, allowOnline: Boolean): LocationResult? {
@@ -88,8 +91,12 @@ class BestSourceLocationService(
             return LocationResult(
                 source = LocationSource.CELL_TOWER,
                 lat = lat, lng = lng,
-                roughAccuracyMeters = 1500, // brief's rough city-to-town midpoint; replace once Task 3 measures a real drop
-                timestampMillis = System.currentTimeMillis()
+                // 1500 m is the brief's own rough city-to-town midpoint, NOT a measurement -
+                // flagged as accuracyIsAssumed so it is never shown to the user as a real number.
+                // Replace once Task 3 measures a real accuracy drop against a real snapshot.
+                roughAccuracyMeters = 1500,
+                timestampMillis = System.currentTimeMillis(),
+                accuracyIsAssumed = true
             )
         }
 
@@ -101,7 +108,10 @@ class BestSourceLocationService(
                     source = LocationSource.CELL_TOWER,
                     lat = placed.lat, lng = placed.lng,
                     roughAccuracyMeters = placed.range ?: 1500,
-                    timestampMillis = System.currentTimeMillis()
+                    timestampMillis = System.currentTimeMillis(),
+                    // If OpenCellID itself gave a range, that's a real reported value, not a guess.
+                    // Only fall back to "assumed" when it gave none and we used the 1500 m default.
+                    accuracyIsAssumed = placed.range == null
                 )
             }
         }
