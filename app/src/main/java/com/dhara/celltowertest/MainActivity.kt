@@ -370,10 +370,11 @@ class MainActivity : AppCompatActivity() {
     private fun task3Load() {
         towerDb.loadSampleFromAssets(this)
         txtResult.text = "Task 3 — sample DB loaded.\n" +
-            "Rows: ${towerDb.loadedRowCount}\n" +
+            "Rows loaded: ${towerDb.loadedRowCount}, skipped (bad/short rows): ${towerDb.skippedRowCount}\n" +
             "File size: ${towerDb.sourceFileSizeHuman()}\n" +
-            "NOTE: this is 3 FAKE rows for wiring only, not a real snapshot.\n" +
-            "Replace assets/sample_tower_db.csv with a real OpenCellID export for an actual state."
+            "NOTE: this is 3 FAKE rows for wiring only, not a real snapshot — now in OpenCellID's real " +
+            "14-column format (radio,mcc,net,area,cell,unit,lon,lat,range,samples,changeable,created,updated,averageSignal).\n" +
+            "Replace assets/sample_tower_db.csv with a real OpenCellID export (via loadFromFile) for an actual state."
     }
 
     private fun task4Best() {

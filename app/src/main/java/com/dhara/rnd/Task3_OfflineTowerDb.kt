@@ -15,6 +15,17 @@ import android.content.Context
  * from opencellid.org (requires their free account) and replace this file,
  * or point `loadFromFile` at it.
  *
+ * Fixed 2 Jan 2027 after a code review found the parser assumed a 6-column
+ * (mcc,mnc,lac,cellid,lat,lng) layout that does NOT match OpenCellID's real
+ * downloadable export. OpenCellID's actual cell_towers.csv has 14 columns,
+ * NO header row, and longitude BEFORE latitude:
+ *   radio,mcc,net,area,cell,unit,lon,lat,range,samples,changeable,created,updated,averageSignal
+ * (mcc=index1, net/mnc=2, area/lac=3, cell/cellid=4, lon=6, lat=7.)
+ * This parser now reads that real layout. The bundled sample file was
+ * rewritten to match it (with a header, since it's our own demo file, not
+ * a real OpenCellID download) — loadFromFile() defaults to NO header, since
+ * that's how OpenCellID's real file actually ships.
+ *
  * "Done when" (cannot be met by this code alone): cell placing works in
  * aeroplane mode with a REAL snapshot, and its real file size is known.
  * Swap in the real CSV and that becomes true automatically — no code change.
@@ -25,34 +36,54 @@ class OfflineTowerDb {
     private val table = HashMap<Key, Pair<Double, Double>>()
     var loadedRowCount = 0
         private set
+    var skippedRowCount = 0
+        private set
     var sourceFileSizeBytes = 0L
         private set
 
-    /** Loads the bundled sample from assets/. Replace with loadFromFile() for a real snapshot. */
+    /** Loads the bundled sample from assets/ (our own demo file, has a header row). */
     fun loadSampleFromAssets(context: Context) {
         context.assets.open("sample_tower_db.csv").bufferedReader().use { reader ->
-            parse(reader.readLines())
+            parse(reader.readLines(), hasHeader = true)
         }
         sourceFileSizeBytes = context.assets.openFd("sample_tower_db.csv").length
     }
 
-    /** Loads a real downloaded snapshot (e.g. OpenCellID CSV export) from device storage. */
-    fun loadFromFile(path: String) {
+    /**
+     * Loads a real downloaded snapshot (OpenCellID's own cell_towers.csv export)
+     * from device storage. [hasHeader] defaults to false because OpenCellID's real
+     * file has no header row — set it true only for a file you know has one.
+     */
+    fun loadFromFile(path: String, hasHeader: Boolean = false) {
         val file = java.io.File(path)
         sourceFileSizeBytes = file.length()
-        parse(file.readLines())
+        parse(file.readLines(), hasHeader)
     }
 
-    private fun parse(lines: List<String>) {
+    /** Column layout: radio,mcc,net,area,cell,unit,lon,lat,range,samples,changeable,created,updated,averageSignal */
+    private fun parse(lines: List<String>, hasHeader: Boolean) {
         table.clear()
         loadedRowCount = 0
-        lines.drop(1).forEach { line -> // drop header row
+        skippedRowCount = 0
+        val dataLines = if (hasHeader) lines.drop(1) else lines
+        dataLines.forEach { line ->
+            if (line.isBlank()) return@forEach
             val cols = line.split(",")
-            if (cols.size >= 6) {
-                val key = Key(cols[0].trim(), cols[1].trim(), cols[2].trim().toInt(), cols[3].trim().toLong())
-                table[key] = cols[4].trim().toDouble() to cols[5].trim().toDouble()
-                loadedRowCount++
+            if (cols.size < 8) {
+                skippedRowCount++
+                return@forEach
             }
+            val lac = cols[3].trim().toIntOrNull()
+            val cellId = cols[4].trim().toLongOrNull()
+            val lon = cols[6].trim().toDoubleOrNull()
+            val lat = cols[7].trim().toDoubleOrNull()
+            if (lac == null || cellId == null || lon == null || lat == null) {
+                skippedRowCount++
+                return@forEach
+            }
+            val key = Key(mcc = cols[1].trim(), mnc = cols[2].trim(), lac = lac, cellId = cellId)
+            table[key] = lat to lon
+            loadedRowCount++
         }
     }
 
