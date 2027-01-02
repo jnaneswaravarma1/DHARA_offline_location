@@ -77,6 +77,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btnTask2Online).setOnClickListener { task2Online() }
+        findViewById<Button>(R.id.btnTask2Verify).setOnClickListener { task2VerifyKey() }
         findViewById<Button>(R.id.btnTask3Load).setOnClickListener { task3Load() }
         findViewById<Button>(R.id.btnTask4Best).setOnClickListener { task4Best() }
         findViewById<Button>(R.id.btnTask5Preview).setOnClickListener { task5Preview() }
@@ -255,20 +256,71 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         val placedLat = placed.lat
                         val placedLng = placed.lng
-                        txtResult.text = if (placedLat != null && placedLng != null) {
-                            val errorM = client.distanceMeters(realLat, realLng, placedLat, placedLng)
-                            "Task 2 — SAVED to task2_accuracy_log.csv\n" +
-                                "Your GPS location: lat=$realLat lng=$realLng\n" +
-                                "OpenCellID estimate: lat=${placed.lat} lng=${placed.lng} range=${placed.range}m\n" +
-                                "Error: %.1f m".format(errorM)
-                        } else {
-                            "Task 2 — SAVED (your GPS location only, as NO_RECORD for this cell)\n" +
-                                "Your GPS location: lat=$realLat lng=$realLng\n" +
-                                "OpenCellID has no record for this cell. Try again at a different spot."
+                        txtResult.text = when {
+                            placedLat != null && placedLng != null -> {
+                                val errorM = client.distanceMeters(realLat, realLng, placedLat, placedLng)
+                                "Task 2 — SAVED to task2_accuracy_log.csv\n" +
+                                    "Your GPS location: lat=$realLat lng=$realLng\n" +
+                                    "OpenCellID estimate: lat=${placed.lat} lng=${placed.lng} range=${placed.range}m\n" +
+                                    "Error: %.1f m".format(errorM)
+                            }
+                            placed.status == OpenCellIdClient.PlaceStatus.API_ERROR -> {
+                                "Task 2 — SAVED (your GPS location only; OpenCellID returned an ERROR, not a coverage gap)\n" +
+                                    "Your GPS location: lat=$realLat lng=$realLng\n" +
+                                    "OpenCellID said: ${placed.rawMessage}\n" +
+                                    "This is NOT the same as 'no record' — fix this first (check key/params) before visiting more spots. " +
+                                    "Try 'Verify OpenCellID key' below to confirm."
+                            }
+                            placed.status == OpenCellIdClient.PlaceStatus.NETWORK_ERROR -> {
+                                "Task 2 — SAVED (your GPS location only; couldn't reach OpenCellID)\n" +
+                                    "Your GPS location: lat=$realLat lng=$realLng\n" +
+                                    "Network error: ${placed.rawMessage}\n" +
+                                    "Check your internet connection and try again."
+                            }
+                            else -> {
+                                "Task 2 — SAVED (your GPS location only, as NO_RECORD for this cell)\n" +
+                                    "Your GPS location: lat=$realLat lng=$realLng\n" +
+                                    "OpenCellID response: ${placed.rawMessage ?: "no record for this cell"}\n" +
+                                    "Try again at a different spot, or tap 'Verify OpenCellID key' to confirm your setup is fine."
+                            }
                         }
                     }
                 } catch (e: Exception) {
                     runOnUiThread { txtResult.text = "Task 2 — network/API error: ${e.message}" }
+                }
+            }
+        }
+    }
+
+    /**
+     * Checks the API key and network path against a known, publicly-documented
+     * OpenCellID example cell — independent of wherever you're standing. If this
+     * comes back FOUND, your key/setup is fine and any "no record" on your own
+     * cell is a genuine coverage gap, not a broken request.
+     */
+    private fun task2VerifyKey() {
+        if (openCellIdApiKey.isBlank()) {
+            txtResult.text = "Task 2 verify — no API key found. Add OPENCELLID_API_KEY to local.properties first."
+            return
+        }
+        txtResult.text = "Task 2 verify — calling OpenCellID's own known-good reference cell..."
+        thread {
+            val client = OpenCellIdClient(openCellIdApiKey)
+            val placed = client.verifyWithKnownReference()
+            runOnUiThread {
+                txtResult.text = when (placed.status) {
+                    OpenCellIdClient.PlaceStatus.FOUND ->
+                        "Task 2 verify — SUCCESS. lat=${placed.lat} lng=${placed.lng}\n" +
+                            "Your key and network path both work. A 'no record' on your own cell is a real coverage gap, not a setup problem."
+                    OpenCellIdClient.PlaceStatus.API_ERROR ->
+                        "Task 2 verify — API ERROR on a cell OpenCellID itself documents as working: ${placed.rawMessage}\n" +
+                            "This points to a problem with the key or request, not your location. Check the key in local.properties."
+                    OpenCellIdClient.PlaceStatus.NETWORK_ERROR ->
+                        "Task 2 verify — couldn't reach OpenCellID at all: ${placed.rawMessage}\n" +
+                            "Check your internet connection."
+                    OpenCellIdClient.PlaceStatus.NO_RECORD ->
+                        "Task 2 verify — unexpected: OpenCellID's own documented example cell returned no record (${placed.rawMessage}).\n" +
+                            "Their example data may have changed; treat this result as inconclusive, not proof of a problem."
                 }
             }
         }

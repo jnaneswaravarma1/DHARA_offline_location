@@ -48,6 +48,9 @@
     <Button android:id="@+id/btnTask2Online" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="Task 2: Get my GPS location + place current cell online (saves both)" />
 
+    <Button android:id="@+id/btnTask2Verify" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 2: Verify OpenCellID key (known reference cell)" android:layout_marginTop="8dp" />
+
     <Button android:id="@+id/btnTask3Load" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="Task 3: Load offline tower DB (sample)" android:layout_marginTop="8dp" />
 
