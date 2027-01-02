@@ -66,6 +66,12 @@
     <Button android:id="@+id/btnTask6Done" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="Task 6: Fix received now (log seconds)" android:layout_marginTop="8dp" />
 
+    <Button android:id="@+id/btnTask6BatteryStart" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 6: Start battery test session" android:layout_marginTop="8dp" />
+
+    <Button android:id="@+id/btnTask6BatteryEnd" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Task 6: End battery session (log %/hour)" android:layout_marginTop="8dp" />
+
     <TextView
         android:id="@+id/txtResult"
         android:layout_width="match_parent"

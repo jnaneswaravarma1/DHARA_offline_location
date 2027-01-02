@@ -86,6 +86,8 @@ class MainActivity : AppCompatActivity() {
             txtResult.text = "Task 6: fix timer started. Tap 'Fix received now' once Task 4/GPS gets a fix."
         }
         findViewById<Button>(R.id.btnTask6Done).setOnClickListener { task6Done() }
+        findViewById<Button>(R.id.btnTask6BatteryStart).setOnClickListener { task6StartBattery() }
+        findViewById<Button>(R.id.btnTask6BatteryEnd).setOnClickListener { task6EndBattery() }
     }
 
     private fun hasAllPermissions(): Boolean =
@@ -409,5 +411,22 @@ class MainActivity : AppCompatActivity() {
         }
         batteryLogger.logRow("${Build.MANUFACTURER} ${Build.MODEL}", seconds, null)
         txtResult.text = "Task 6 — first-fix time: %.1f s (logged to task6_battery_timing_log.csv)".format(seconds)
+    }
+
+    private fun task6StartBattery() {
+        batteryLogger.startBatterySession()
+        txtResult.text = "Task 6 — battery session started.\n" +
+            "Leave the app checking location as usual, then tap 'End battery session' after at least " +
+            "15-30 minutes (longer is more accurate) to get a real %/hour number."
+    }
+
+    private fun task6EndBattery() {
+        val pctPerHour = batteryLogger.endBatterySessionAndGetPercentPerHour()
+        if (pctPerHour == null) {
+            txtResult.text = "Task 6 — tap 'Start battery test session' first."
+            return
+        }
+        batteryLogger.logRow("${Build.MANUFACTURER} ${Build.MODEL}", null, pctPerHour)
+        txtResult.text = "Task 6 — battery use: %.2f %% per hour (logged to task6_battery_timing_log.csv)".format(pctPerHour)
     }
 }
